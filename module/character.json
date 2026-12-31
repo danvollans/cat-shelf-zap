@@ -1,0 +1,12 @@
+{
+  "mode": "zap",
+  "name": "zap",
+  "title": "Zap",
+  "commands": {
+    "fly": ["fly", "fly around", "go fly", "take off"],
+    "strike": ["lightning", "lightning strike", "call the lightning", "strike", "thunder"],
+    "dance": ["dance", "do a dance", "dance for me"],
+    "sleep": ["go to sleep", "take a nap", "nap time", "go to bed"],
+    "hug": ["hug the heart", "give me a hug", "big hug", "hug"]
+  }
+}

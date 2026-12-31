@@ -1,0 +1,83 @@
+# Builds the .character file from the scripts and tries it in cat shelf. It is called after the mode in module/character.json.
+# "Run workflow" with a version number also publishes it as a release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["*.md"]
+  pull_request:
+    paths-ignore: ["*.md"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, such as 1.0.0. Empty only builds and tries it.
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - run: '[[ -z $VERSION || $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 >/dev/null
+          pip install -q -r requirements.txt
+          python render/make_zap.py frames --full --threads 4 --part ${{ matrix.part }}/8 >log.txt 2>&1 || { tail -30 log.txt; exit 1; }
+          ls frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with: {name: "frames-${{ matrix.part }}", path: frames, compression-level: 0, retention-days: 1}
+
+  pack:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - uses: actions/download-artifact@v4
+        with: {pattern: frames-*, path: frames, merge-multiple: true}
+      - run: |
+          pip install -q pillow numpy pygame-ce
+          mkdir build
+          python render/pack_zap.py frames build/module
+          python render/pack.py build/module "build/$(jq -r .mode module/character.json).character"
+      - name: Try it in cat shelf
+        env: {SDL_VIDEODRIVER: dummy, CAT_SHELF_DATA: /tmp/cat-shelf-data}
+        run: |
+          git clone -q --depth 1 https://github.com/danvollans/cat-shelf /tmp/cat-shelf
+          mkdir -p "$CAT_SHELF_DATA"
+          python /tmp/cat-shelf/characters.py add build/*.character
+          python test/try_moves.py /tmp/cat-shelf
+      - uses: actions/upload-artifact@v4
+        with: {name: character, path: build/*.character, compression-level: 0}
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: character, path: files}
+      - run: |
+          cd files
+          file=$(ls *.character)
+          sha256sum "$file" | tee SHA256SUMS.txt
+          gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${file%.character} $VERSION" \
+            --notes "Load $file into cat shelf: https://github.com/danvollans/cat-shelf/blob/main/wiki/modules.md" \
+            "$file" SHA256SUMS.txt
