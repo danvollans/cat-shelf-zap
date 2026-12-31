@@ -30,3 +30,7 @@ Both make `build/zap.character`, called after the `mode` in `character.json`. Dr
 ## Publish a version
 
 On GitHub, go to **Actions > Build > Run workflow** and type a version number, such as `1.0.0`. GitHub draws all the pictures, tries every move in cat shelf, and publishes `zap.character` as a release. Cat shelf itself does not have to be built again.
+
+## License
+
+[MIT](LICENSE.md): reuse and change it as you like, and keep the copyright notice.
