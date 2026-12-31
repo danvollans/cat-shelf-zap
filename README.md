@@ -29,7 +29,7 @@ Both make `build/zap.character`, called after the `mode` in `character.json`. Dr
 
 ## Publish a version
 
-On GitHub, go to **Actions > Build > Run workflow** and type a version number, such as `1.0.0`. GitHub draws all the pictures, tries every move in cat shelf, and publishes `zap.character` as a release. Cat shelf itself does not have to be built again.
+On GitHub, go to **Actions > Build > Run workflow** and type a version number, such as `1.0.0`. GitHub draws the pictures, or takes them from an earlier run of the last 30 days if nothing about the drawing has changed, tries every move in cat shelf, and publishes `zap.character` as a release. Cat shelf itself does not have to be built again.
 
 ## License
 
