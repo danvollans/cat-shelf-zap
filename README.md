@@ -1,2 +1,37 @@
-# cat-shelf-zap
-Zap - A Cat-Shelf Character Rendered Module
+# Zap
+
+A yellow storm critter for [cat shelf](https://github.com/danvollans/cat-shelf). He floats on a lightning cloud, flies from shelf to shelf, calls lightning down, dances, sleeps on his back and hugs a big red heart.
+
+## Use him
+
+Download `zap.character` from the releases of this repository, and then, in the folder of cat shelf:
+
+```bash
+python3 characters.py add zap.character
+python3 cat_shelf.py --mode zap
+```
+
+With voice control on, say "hey zap" and then "fly around", "call the lightning", "do a dance", "go to sleep" or "give me a hug".
+
+## Change him, or make your own
+
+Everything about him is in this repository, and there is no 3D model file: `render/zap_rig.py` builds him from simple shapes. Fork it to make a character of your own.
+
+| File | What is in it |
+| --- | --- |
+| `module/character.json` | His name and what you can say to him |
+| `module/character.py` | What needs more than pictures: flying to another shelf, waking up |
+| `render/zap_rig.py` | How he looks |
+| `render/zap_clips.py` | How he moves |
+| `render/fx.py` | The lightning and the comic bubble |
+
+```bash
+./build.sh --draft      # small pictures, for a quick look
+./build.sh              # full size
+```
+
+Both make `build/zap.character`. Drag it onto cat shelf's test window (`tryout.command`) to try it.
+
+## Publish a version
+
+On GitHub, go to **Actions > Build > Run workflow** and type a version number, such as `1.0.0`. GitHub draws all the pictures, tries every move in cat shelf, and publishes `zap.character` as a release. Cat shelf itself does not have to be built again.
