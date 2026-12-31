@@ -1,4 +1,4 @@
-"""Join the parts of the module into one file: python render/pack.py MODULE_DIR zap.character"""
+"""Join the parts of the module into one file: python render/pack.py MODULE_DIR NAME.character"""
 import json
 import sys
 import zipfile

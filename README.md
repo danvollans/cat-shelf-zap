@@ -4,18 +4,13 @@ A yellow storm critter for [cat shelf](https://github.com/danvollans/cat-shelf).
 
 ## Use him
 
-Download `zap.character` from the releases of this repository, and then, in the folder of cat shelf:
-
-```bash
-python3 characters.py add zap.character
-python3 cat_shelf.py --mode zap
-```
+Download `zap.character` from the releases of this repository. In the desktop widget, on Windows or Mac, choose **Character > Load a module...** in the menu of the cat's head and pick the file. For the projector and everything else, see [Load a character module](https://github.com/danvollans/cat-shelf/blob/main/wiki/modules.md).
 
 With voice control on, say "hey zap" and then "fly around", "call the lightning", "do a dance", "go to sleep" or "give me a hug".
 
 ## Change him, or make your own
 
-Everything about him is in this repository, and there is no 3D model file: `render/zap_rig.py` builds him from simple shapes. Fork it to make a character of your own.
+Everything about him is in this repository, and there is no 3D model file: `render/zap_rig.py` builds him from simple shapes. Fork it to make a character of your own: [Making a new character](https://github.com/danvollans/cat-shelf/blob/main/wiki/new-character.md) goes through it step by step.
 
 | File | What is in it |
 | --- | --- |
@@ -30,7 +25,7 @@ Everything about him is in this repository, and there is no 3D model file: `rend
 ./build.sh              # full size
 ```
 
-Both make `build/zap.character`. Drag it onto cat shelf's test window (`tryout.command`) to try it.
+Both make `build/zap.character`, called after the `mode` in `character.json`. Drag it onto cat shelf's test window (`tryout.command`) to try it.
 
 ## Publish a version
 

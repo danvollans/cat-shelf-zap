@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Zap from the scripts: ./build.sh [--draft]
+# Build the character from the scripts: ./build.sh [--draft]
 # Needs Python 3.13. Draws every picture anew: a few minutes for a draft, about 20 at full size on 4 cores.
 set -eu
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -15,4 +15,5 @@ for ((i = 0; i < parts; i++)); do
 done
 for job in "${jobs[@]}"; do wait "$job" || { tail -20 build/part-*.log; exit 1; }; done
 .venv/bin/python render/pack_zap.py build/frames build/module
-.venv/bin/python render/pack.py build/module build/zap.character
+mode=$(.venv/bin/python -c 'import json; print(json.load(open("module/character.json"))["mode"])')
+.venv/bin/python render/pack.py build/module "build/$mode.character"

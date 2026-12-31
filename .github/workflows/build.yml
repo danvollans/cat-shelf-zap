@@ -1,4 +1,4 @@
-# Builds zap.character from the scripts and tries it in cat shelf.
+# Builds the .character file from the scripts and tries it in cat shelf. It is called after the mode in module/character.json.
 # "Run workflow" with a version number also publishes it as a release.
 name: Build
 
@@ -51,16 +51,16 @@ jobs:
           pip install -q pillow numpy pygame-ce
           mkdir build
           python render/pack_zap.py frames build/module
-          python render/pack.py build/module build/zap.character
+          python render/pack.py build/module "build/$(jq -r .mode module/character.json).character"
       - name: Try it in cat shelf
         env: {SDL_VIDEODRIVER: dummy, CAT_SHELF_DATA: /tmp/cat-shelf-data}
         run: |
           git clone -q --depth 1 https://github.com/danvollans/cat-shelf /tmp/cat-shelf
           mkdir -p "$CAT_SHELF_DATA"
-          python /tmp/cat-shelf/characters.py add build/zap.character
+          python /tmp/cat-shelf/characters.py add build/*.character
           python test/try_moves.py /tmp/cat-shelf
       - uses: actions/upload-artifact@v4
-        with: {name: zap.character, path: build/zap.character, compression-level: 0}
+        with: {name: character, path: build/*.character, compression-level: 0}
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.version != ''
@@ -73,9 +73,11 @@ jobs:
       VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/download-artifact@v4
-        with: {name: zap.character}
+        with: {name: character, path: files}
       - run: |
-          sha256sum zap.character | tee SHA256SUMS.txt
-          gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Zap $VERSION" \
-            --notes "Add zap.character to [cat shelf](https://github.com/danvollans/cat-shelf): \`python3 characters.py add zap.character\`" \
-            zap.character SHA256SUMS.txt
+          cd files
+          file=$(ls *.character)
+          sha256sum "$file" | tee SHA256SUMS.txt
+          gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${file%.character} $VERSION" \
+            --notes "Load $file into cat shelf: https://github.com/danvollans/cat-shelf/blob/main/wiki/modules.md" \
+            "$file" SHA256SUMS.txt
