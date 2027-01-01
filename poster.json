@@ -1,0 +1,12 @@
+{
+  "color": "#3b4cb0",
+  "who": "he",
+  "tiles": [
+    {"action": "fly", "say": "fly around", "picture": "fly_013"},
+    {"action": "strike", "say": "call the lightning", "picture": "strike_041"},
+    {"action": "dance", "say": "do a dance", "picture": "dance_029"},
+    {"action": "hug", "say": "give me a hug", "picture": "hug_054"},
+    {"action": "sleep", "say": "go to sleep", "picture": "sleep_026", "color": "dark"},
+    {"action": "wakeup", "note": "ends his nap"}
+  ]
+}
