@@ -23,13 +23,18 @@ Everything about him is in this repository, and there is no 3D model file: `rend
 ```bash
 ./build.sh --draft      # small pictures, for a quick look
 ./build.sh              # full size
+./build.sh --draft --only dance      # draw one move again, and keep the rest
 ```
 
-Both make `build/zap.character`, called after the `mode` in `character.json`. Drag it onto cat shelf's test window (`tryout.command`) to try it.
+They make `build/zap.character`, called after the `mode` in `character.json`, and try every move in cat shelf. Drag it onto cat shelf's test window (`tryout.command`) to try it.
 
 ## Publish a version
 
 On GitHub, go to **Actions > Build > Run workflow** and type a version number, such as `1.0.0`. GitHub draws the pictures, or takes them from an earlier run of the last 30 days if nothing about the drawing has changed, tries every move in cat shelf, and publishes `zap.character` as a release. Cat shelf itself does not have to be built again.
+
+## Get fixes from cat shelf
+
+The steps of the build are in [cat shelf](https://github.com/danvollans/cat-shelf/tree/main/character-kit), and every build takes them from its `main` as it is then. So to rebuild Zap with the newest fixes, run the workflow above with the next version number. [When that is needed](https://github.com/danvollans/cat-shelf/blob/main/wiki/new-character.md#fixes-from-cat-shelf) is in the wiki.
 
 ## License
 
