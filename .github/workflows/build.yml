@@ -17,7 +17,8 @@ on:
 
 jobs:
   character:
-    uses: danvollans/cat-shelf/.github/workflows/build-character.yml@main
+    uses: danvollans/cat-shelf/.github/workflows/build-character.yml@claude/project-thread-e8m8ii
     permissions: {contents: write, actions: read}
     with:
       version: ${{ inputs.version }}
+      cat-shelf: claude/project-thread-e8m8ii
