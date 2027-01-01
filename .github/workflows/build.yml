@@ -1,7 +1,6 @@
-# Builds the .character file from the scripts and tries it in cat shelf. It is called after the mode in module/character.json.
+# Draws, tries and publishes the character. The steps themselves are in cat shelf, and are taken from there as they are
+# now, so there are no fixes to copy: run this again, and it is built and tried with the newest ones.
 # "Run workflow" with a version number also publishes it as a release.
-# Drawing is the slow part, so it is only done once: a later run takes the pictures of an earlier one, as long as
-# nothing they are drawn with has changed. That also works after a merge, which GitHub's own cache would not allow.
 name: Build
 
 on:
@@ -16,104 +15,9 @@ on:
         description: Version to publish, such as 1.0.0. Empty only builds and tries it.
         default: ""
 
-permissions:
-  contents: read
-
 jobs:
-  find:
-    name: Look for finished pictures
-    runs-on: ubuntu-latest
-    permissions: {contents: read, actions: read}
-    env:
-      GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ inputs.version }}
-    outputs:
-      key: ${{ steps.key.outputs.key }}
-      run: ${{ steps.find.outputs.run }}
-    steps:
-      - run: '[[ -z $VERSION || $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]'
-      - uses: actions/checkout@v4
-      # All that can change a picture. The effects and the packing are put on top of them later, in every run.
-      - id: key
-        env:
-          KEY: ${{ hashFiles('render/**', '!render/pack*.py', '!render/fx.py', 'requirements.txt', '.github/workflows/build.yml') }}
-        run: echo "key=${KEY:0:16}" | tee -a "$GITHUB_OUTPUT"
-      # Only from this repository's own branches: a pull request from a fork could store anything under this name.
-      - id: find
-        env:
-          KEY: ${{ steps.key.outputs.key }}
-        run: |
-          for part in 0 1 2 3 4 5 6 7; do
-            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100&name=frames-$KEY-$part" \
-              --jq '.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id) | .workflow_run.id' | sort -u
-          done | sort -n | uniq -c | awk '$1 == 8 {run = $2} END {print "run=" run}' | tee -a "$GITHUB_OUTPUT"
-
-  render:
-    needs: find
-    if: needs.find.outputs.run == ''
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        part: [0, 1, 2, 3, 4, 5, 6, 7]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
-      - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 >/dev/null
-          pip install -q -r requirements.txt
-          python render/make_zap.py frames --full --threads 4 --part ${{ matrix.part }}/8 >log.txt 2>&1 || { tail -30 log.txt; exit 1; }
-          ls frames | wc -l
-      - uses: actions/upload-artifact@v4
-        with: {name: "frames-${{ needs.find.outputs.key }}-${{ matrix.part }}", path: frames, compression-level: 0, retention-days: 30, overwrite: true}
-
-  pack:
-    needs: [find, render]
-    if: ${{ !cancelled() && needs.find.result == 'success' && (needs.render.result == 'success' || needs.find.outputs.run != '') }}
-    runs-on: ubuntu-latest
-    permissions: {contents: read, actions: read}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.13", cache: pip}
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: frames-${{ needs.find.outputs.key }}-*
-          path: frames
-          merge-multiple: true
-          run-id: ${{ needs.find.outputs.run || github.run_id }}
-          github-token: ${{ github.token }}
-      - run: |
-          pip install -q pillow numpy pygame-ce
-          mkdir build
-          python render/pack_zap.py frames build/module
-          python render/pack.py build/module "build/$(jq -r .mode module/character.json).character"
-      - name: Try it in cat shelf
-        env: {SDL_VIDEODRIVER: dummy, CAT_SHELF_DATA: /tmp/cat-shelf-data}
-        run: |
-          git clone -q --depth 1 https://github.com/danvollans/cat-shelf /tmp/cat-shelf
-          mkdir -p "$CAT_SHELF_DATA"
-          python /tmp/cat-shelf/characters.py add build/*.character
-          python test/try_moves.py /tmp/cat-shelf
-      - uses: actions/upload-artifact@v4
-        with: {name: character, path: build/*.character, compression-level: 0}
-
-  publish:
-    if: ${{ !cancelled() && needs.pack.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.version != '' }}
-    needs: pack
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ inputs.version }}
-    steps:
-      - uses: actions/download-artifact@v4
-        with: {name: character, path: files}
-      - run: |
-          cd files
-          file=$(ls *.character)
-          sha256sum "$file" | tee SHA256SUMS.txt
-          gh release create "v$VERSION" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "${file%.character} $VERSION" \
-            --notes "Load $file into cat shelf: https://github.com/danvollans/cat-shelf/blob/main/wiki/modules.md" \
-            "$file" SHA256SUMS.txt
+  character:
+    uses: danvollans/cat-shelf/.github/workflows/build-character.yml@main
+    permissions: {contents: write, actions: read}
+    with:
+      version: ${{ inputs.version }}
